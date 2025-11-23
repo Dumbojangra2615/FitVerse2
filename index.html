@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FitVerse - THE UNIVERSE OF PERFECT FITS</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --mint:#cff7e9;
+      --accent:#061122;
+      --muted:#6b7280;
+      --card:#fff;
+      --card-border:#e9edf2;
+      --shadow:0 6px 24px rgba(3,10,18,0.06);
+      --radius:12px;
+      --primary:#3fd8b0;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial;margin:0;color:var(--accent);background:#fbfcff;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+
+    /* NAV */
+    .nav{position:sticky;top:0;z-index:120;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:white;border-bottom:1px solid #eef2f7}
+    .brand{font-family:'Playfair Display';font-size:28px;font-weight:700}
+    .nav-links{display:flex;gap:20px;align-items:center}
+    .nav-links a{padding:6px 8px;border-radius:8px;font-weight:500}
+    .nav-actions{display:flex;gap:12px;align-items:center}
+    .pill{cursor:pointer;border:1px solid #eef2f6;padding:8px 12px;border-radius:26px;background:white;display:flex;align-items:center;gap:8px}
+    .cart-count{position:relative;display:inline-flex;align-items:center;justify-content:center;background:#ef4444;color:white;border-radius:50%;width:20px;height:20px;font-size:12px;margin-left:6px}
+
+    /* HERO */
+    .hero{display:flex;align-items:center;gap:24px;padding:44px 28px;background:linear-gradient(90deg,#f7fff9,#f8fbff)}
+    .hero h1{font-family:'Playfair Display';font-size:64px;margin:0;line-height:0.9}
+    .hero p{color:var(--muted);max-width:560px;margin-top:10px}
+    .hero-img{width:520px;height:420px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+    .hero-img img{width:100%;height:100%;object-fit:cover}
+
+    .container{max-width:1220px;margin:28px auto;padding:0 20px}
+    .card{background:var(--card);border-radius:12px;border:1px solid var(--card-border);padding:18px;box-shadow:var(--shadow)}
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .product{border-radius:12px;border:1px solid #eef4f7;padding:14px;display:flex;flex-direction:column;gap:10px;background:white}
+    .product img{width:100%;height:170px;object-fit:cover;border-radius:8px}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:1500}
+    .modal.open{display:flex}
+    .panel{width:100%;max-width:560px;background:white;padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+    .cart-drawer{position:fixed;right:0;top:0;height:100%;width:420px;background:white;box-shadow:var(--shadow);transform:translateX(110%);transition:transform .28s ease;z-index:1600}
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-items{overflow:auto;height:calc(100% - 160px);padding:12px}
+    .drawer-footer{position:absolute;left:0;right:0;bottom:0;padding:16px;border-top:1px solid #f1f5f9;background:white}
+
+    .input{width:100%;padding:12px;border-radius:10px;border:1px solid #eef2f6;font-size:15px}
+    .btn{padding:11px 16px;border-radius:12px;border:0;background:var(--primary);color:white;font-weight:700;cursor:pointer}
+    .btn-ghost{padding:9px 14px;border-radius:12px;border:1px solid #eef2f6;background:white;cursor:pointer}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    .measurement-grid{display:flex;gap:28px;flex-wrap:wrap}
+    .guide{flex:1;min-width:300px;padding:24px;border-radius:14px;border:1px solid var(--card-border);background:white}
+    .measure-form{flex:2;min-width:320px;padding:24px;border-radius:14px;border:1px solid var(--card-border);background:white}
+
+    @media (max-width:1000px){
+      .hero{flex-direction:column;gap:18px;padding:30px}
+      .hero h1{font-size:36px}
+      .hero-img{width:100%;height:240px}
+      .nav-links{display:none}
+    }
+
+    /* small helpers */
+    .tiny { font-size:12px; color:var(--muted) }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div style="display:flex;align-items:center;gap:18px">
+    <div class="brand">FitVerse</div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#" id="navMeasure">Measurement Guide</a>
+      <a href="#products">Custom Clothing</a>
+      <a href="#" id="navTrack">Track Order</a>
+      <a href="#" id="navFeedback">Feedback</a>
+    </nav>
+  </div>
+
+  <div class="nav-actions">
+    <div class="pill" id="accountBtn" role="button">👤 Account</div>
+    <div class="pill" id="cartBtn" role="button">🧾 Cart <span id="cartCount" class="cart-count" style="display:none">0</span></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="home" class="hero">
+  <div style="flex:1">
+    <h1>Clothing<br>Tailored Just<br>For <span style="color:var(--primary)">You</span></h1>
+    <p>Create your personal measurement profile for perfectly fitted custom clothing — shop tailored designs made just for your measurements.</p>
+    <div style="margin-top:18px;display:flex;gap:12px">
+      <button class="btn" id="shopNow">Shop Products</button>
+      <button class="btn-ghost" id="openAccountBtn">Account</button>
+    </div>
+  </div>
+  <div class="hero-img card-img">
+    <!-- placeholder hero image -->
+    <img src="data:image/webp;base64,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" alt="hero">
+  </div>
+</section>
+<main class="container">
+  <!-- PRODUCTS -->
+  <section id="productsSection" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-family:'Playfair Display';margin:0">Featured Products</h2>
+      <div class="small-muted">Free shipping over 5000</div>
+    </div>
+
+    <div class="products" id="productsGrid" style="margin-top:18px">
+      <!-- populated by JS -->
+    </div>
+  </section>
+</main>
+
+<!-- CART DRAWER -->
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #f1f5f9">
+    <div style="font-weight:700">Your Cart (<span id="drawerCount">0</span>)</div>
+    <div><button class="btn-ghost" id="closeDrawer">Close</button></div>
+  </div>
+  <div class="cart-items" id="drawerItems">
+    <!-- items -->
+  </div>
+  <div class="drawer-footer" id="drawerFooter">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Subtotal</strong><strong id="drawerTotal">$0.00</strong></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="checkoutBtn">Proceed to Checkout</button>
+      <button class="btn-ghost" id="clearCartBtn">Clear Cart</button>
+    </div>
+  </div>
+</aside>
+
+<!-- LOGIN / SIGNUP MODAL -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="panel">
+    <h2 id="authTitle" style="margin:0 0 10px 0">Account</h2>
+
+    <!-- signup / login form toggle -->
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn" id="showLoginBtn">Login</button>
+      <button class="btn-ghost" id="showSignupBtn">Signup</button>
+    </div>
+
+    <div id="authForms">
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <label class="small-muted">Email</label>
+        <input class="input" id="loginEmail" placeholder="you@example.com">
+        <label class="small-muted" style="margin-top:8px">Password</label>
+        <input class="input" id="loginPass" type="password">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button class="btn" id="loginSubmit">Login</button>
+          <button class="btn-ghost" id="authCancel">Cancel</button>
+        </div>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="signupForm" style="display:none">
+        <label class="small-muted">Full name</label>
+        <input class="input" id="signupName" placeholder="Your name">
+        <label class="small-muted" style="margin-top:8px">Email</label>
+        <input class="input" id="signupEmail" placeholder="you@example.com">
+        <label class="small-muted" style="margin-top:8px">Password</label>
+        <input class="input" id="signupPass" type="password" placeholder="min 6 characters">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button class="btn" id="signupSubmit">Create account</button>
+          <button class="btn-ghost" id="authCancel2">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+      Note: This demo uses Firebase Authentication. No credit-card stored here.
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal" id="feedbackModal" aria-hidden="true">
+  <div class="panel">
+    <h2 style="margin:0 0 8px 0">Feedback & Support</h2>
+    <p class="small-muted" style="margin:0 0 10px 0">We value your feedback — tell us about your experience.</p>
+    <input class="input" id="fbOrder" placeholder="Order # (optional)" style="margin-bottom:8px">
+    <select class="input" id="fbType" style="margin-bottom:8px"><option>Product</option><option>Service</option><option>Website</option></select>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div class="small-muted">Rating:</div>
+      <div id="fbStars" style="margin-left:6px">
+        <span class="star" data-val="1">☆</span>
+        <span class="star" data-val="2">☆</span>
+        <span class="star" data-val="3">☆</span>
+        <span class="star" data-val="4">☆</span>
+        <span class="star" data-val="5">☆</span>
+      </div>
+    </div>
+    <textarea class="input" id="fbText" rows="4" placeholder="Write your feedback..." style="margin-bottom:8px"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="fbSend">Send</button>
+      <button class="btn-ghost" id="fbCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRACK MODAL -->
+<div class="modal" id="trackModal" aria-hidden="true">
+  <div class="panel">
+    <h2 style="margin:0 0 8px 0">Track Order</h2>
+    <input class="input" id="trackInput" placeholder="ORD-1234" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="trackSubmit">Track</button>
+      <button class="btn-ghost" id="trackCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEASUREMENT PAGE -->
+<section id="measurementPage" style="display:none;padding:40px 20px;max-width:1200px;margin:24px auto;">
+  <div class="card">
+    <h1 style="font-family:'Playfair Display';text-align:center;margin-top:0">Your Measurement Profile</h1>
+    <p class="small-muted" style="text-align:center">Create your personal measurement profile for perfectly fitted custom clothing</p>
+
+    <div class="measurement-grid" style="margin-top:18px">
+      <div class="guide">
+        <h3 style="margin-top:0">📏 Measurement Guide</h3>
+        <p class="small-muted">Follow these steps to accurately measure yourself for the perfect fit.</p>
+        <ol style="padding-left:18px;color:var(--muted);line-height:1.9;margin-top:18px">
+          <li><strong>Wear fitted clothing</strong><br><span class="small-muted">Wear fitted clothes or undergarments for best accuracy.</span></li>
+          <li style="margin-top:10px"><strong>Use a flexible tape measure</strong><br><span class="small-muted">A fabric or tailor's tape will give the most accurate results.</span></li>
+          <li style="margin-top:10px"><strong>Stand naturally</strong><br><span class="small-muted">Maintain your natural posture when taking measurements.</span></li>
+          <li style="margin-top:10px"><strong>Get help if possible</strong><br><span class="small-muted">Another person helps ensure more accurate readings.</span></li>
+        </ol>
+      </div>
+
+      <div class="measure-form">
+        <h3 style="margin-top:0">Personal Information</h3>
+        <p class="small-muted" style="margin-top:0;margin-bottom:18px">We'll use this information to create your personalized profile.</p>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+          <input class="input" id="mFirst" placeholder="First name" style="flex:1">
+          <input class="input" id="mLast" placeholder="Last name" style="flex:1">
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+          <input class="input" id="mEmail" placeholder="Email address" style="flex:1">
+          <input class="input" id="mPhone" placeholder="Phone (optional)" style="flex:1">
+        </div>
+
+        <div style="margin-bottom:12px">
+          <strong>Body Type</strong>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <label><input type="radio" name="bodyType" value="Women"> Women's</label>
+            <label><input type="radio" name="bodyType" value="Men"> Men's</label>
+            <label><input type="radio" name="bodyType" value="Unisex"> Unisex/Non-binary</label>
+            <label><input type="radio" name="bodyType" value="Kids"> Kids</label>
+          </div>
+        </div>
+
+        <h4 style="margin-top:6px">Measurements</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+          <input class="input" id="measureChest" placeholder="Chest (cm)">
+          <input class="input" id="measureWaist" placeholder="Waist (cm)">
+          <input class="input" id="measureHips" placeholder="Hips (cm)">
+          <input class="input" id="measureSleeve" placeholder="Sleeve (cm)">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px">
+          <button class="btn" id="saveMeasurementBtn">Save Profile</button>
+          <button class="btn-ghost" id="cancelMeasurementBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="small-muted" style="position:fixed;right:20px;bottom:20px;background:#061122;color:#fff;padding:10px 12px;border-radius:8px;display:none;z-index:2000"></div>
+<!-- Firebase + App JS -->
+<script type="module">
+  // Firebase modular imports (v12.6)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, addDoc, collection, getDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  // ---------- YOUR FIREBASE CONFIG ----------
+  // <-- keep these exact keys or replace with your project keys -->
+  const firebaseConfig = {
+    apiKey: "AIzaSyBdly4ia-Zzh9P5Y8HSsbQLwXR73OFvXpE",
+    authDomain: "fitverse-e84e6.firebaseapp.com",
+    projectId: "fitverse-e84e6",
+    storageBucket: "fitverse-e84e6.firebasestorage.app",
+    messagingSenderId: "567382665216",
+    appId: "1:567382665216:web:4f405eabe5770d265250e5",
+    measurementId: "G-05GJ8N5RLP"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // ---------- Safe getter ----------
+  const safe = id => document.getElementById(id) || null;
+
+  // App state (cart stored locally)
+  let products = [];
+  let cart = JSON.parse(localStorage.getItem('fitverse_cart') || '[]');
+  let feedbacks = JSON.parse(localStorage.getItem('fitverse_feedbacks') || '[]');
+
+  // TOAST
+  function showToast(msg){
+    const t = safe('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    t.style.opacity = '1';
+    setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>{ t.style.display='none'; },300); },1500);
+  }
+
+  // MODALS
+  function openModal(id){ const m = safe(id); if(!m) return; m.classList.add('open'); m.style.display='flex'; m.setAttribute('aria-hidden','false'); }
+  function closeModal(id){ const m = safe(id); if(!m) return; m.classList.remove('open'); m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+
+  // CART
+  function saveCart(){ localStorage.setItem('fitverse_cart', JSON.stringify(cart)); renderCartCount(); renderCartDrawer(); }
+  function addToCart(item){ const found = cart.find(p=>p.id===item.id); if(found) found.qty = (found.qty||1) + 1; else cart.push({...item, qty:1}); saveCart(); showToast('Added to cart'); }
+  function removeFromCart(id){ cart = cart.filter(p=>p.id!==id); saveCart(); }
+  function updateQty(id, qty){ const p = cart.find(p=>p.id===id); if(!p) return; p.qty = Math.max(1, Number(qty)||1); saveCart(); }
+  function clearCart(){ cart = []; saveCart(); showToast('Cart cleared'); }
+  function getCartTotal(){ return cart.reduce((s,p)=>s + (p.price||0) * (p.qty||1), 0); }
+
+  function renderCartCount(){
+    const count = cart.reduce((s,p)=>s + (p.qty||0),0);
+    const el = safe('cartCount');
+    const dra = safe('drawerCount');
+    if(el){ el.textContent = count; el.style.display = count>0 ? 'inline-flex' : 'none'; }
+    if(dra) dra.textContent = count;
+  }
+
+  function renderCartDrawer(){
+    const list = safe('drawerItems');
+    if(!list) return;
+    list.innerHTML = '';
+    if(cart.length===0){
+      list.innerHTML = '<div style="padding:18px;color:var(--muted)">Your cart is empty</div>';
+      safe('drawerTotal').textContent = '$0.00';
+      return;
+    }
+    let total = 0;
+    cart.forEach(item=>{
+      total += (item.price||0) * (item.qty||1);
+      const row = document.createElement('div');
+      row.style.display='flex';
+      row.style.justifyContent='space-between';
+      row.style.alignItems='center';
+      row.style.padding='12px';
+      row.style.borderBottom='1px solid #f1f5f9';
+      row.innerHTML = ''
+        + '<div style="flex:1"><div style="font-weight:700">'+escapeHtml(item.name)+'</div><div class="small-muted">$'+Number(item.price||0).toFixed(2)+'</div></div>'
+        + '<div style="display:flex;gap:8px;align-items:center">'
+        + '<input type="number" min="1" value="'+(item.qty||1)+'" style="width:72px;padding:6px;border-radius:8px;border:1px solid #eef2f6" onchange="updateQty('+item.id+', this.value)">'
+        + '<button class="btn-ghost" onclick="removeFromCart('+item.id+')">Remove</button>'
+        + '</div>';
+      list.appendChild(row);
+    });
+    safe('drawerTotal').textContent = '$' + total.toFixed(2);
+  }
+
+  function toggleCart(){ const d = safe('cartDrawer'); if(!d) return; d.classList.toggle('open'); if(d.classList.contains('open')) d.setAttribute('aria-hidden','false'); else d.setAttribute('aria-hidden','true'); }
+  function openCart(){ const d = safe('cartDrawer'); if(!d) return; d.classList.add('open'); d.setAttribute('aria-hidden','false'); }
+  function closeCart(){ const d = safe('cartDrawer'); if(!d) return; d.classList.remove('open'); d.setAttribute('aria-hidden','true'); }
+
+  // AUTH UI helpers
+  function updateAccountUIForUser(user){
+    const btn = safe('accountBtn');
+    const btnOpen = safe('openAccountBtn');
+    if(!btn) return;
+    if(user){
+      const name = user.displayName || user.email || 'Account';
+      btn.textContent = '👤 ' + name;
+      if(btnOpen) btnOpen.textContent = 'Account';
+      // add dropdown or signout quick action
+      btn.onclick = () => {
+        const choice = confirm('Sign out? OK = Sign out, Cancel = Manage account.');
+        if(choice) signOutUser();
+      };
+    } else {
+      btn.textContent = '👤 Account';
+      if(btnOpen) btnOpen.textContent = 'Account';
+      btn.onclick = openAuthModal;
+    }
+  }
+
+  // FEEDBACK
+  let selectedRating = 0;
+  function openFeedback(){ openModal('feedbackModal'); }
+  function closeFeedback(){ closeModal('feedbackModal'); }
+  function updateStars(v){ selectedRating = v; const stars = document.querySelectorAll('#fbStars .star'); stars.forEach(s=>{ s.textContent = Number(s.dataset.val) <= v ? '★' : '☆'; s.style.color = Number(s.dataset.val) <= v ? '#ffb020' : '#666'; }); }
+  function submitFeedback(){
+    const order = safe('fbOrder')?.value?.trim() || '';
+    const type = safe('fbType')?.value || 'Product';
+    const text = safe('fbText')?.value?.trim() || '';
+    feedbacks.push({ order, type, text, rating: selectedRating, time: new Date().toISOString() });
+    localStorage.setItem('fitverse_feedbacks', JSON.stringify(feedbacks));
+    if(safe('fbOrder')) safe('fbOrder').value='';
+    if(safe('fbText')) safe('fbText').value='';
+    selectedRating = 0;
+    updateStars(0);
+    closeFeedback();
+    showToast('Feedback submitted');
+  }
+
+  // TRACK
+  function openTrack(){ openModal('trackModal'); }
+  function closeTrack(){ closeModal('trackModal'); }
+  function submitTrack(){
+    const id = safe('trackInput')?.value?.trim();
+    if(!id){ alert('Enter an order number'); return; }
+    alert('Tracking: ' + id + '\nStatus: In Production (demo)');
+    closeTrack();
+  }
+
+  // Measurement page
+  function openMeasurementPage(){
+    const m = safe('measurementPage'); if(!m) return;
+    m.style.display = 'block';
+    const home = safe('home'); if(home) home.style.display='none';
+    const prod = safe('productsSection'); if(prod) prod.style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function closeMeasurementPage(){
+    const m = safe('measurementPage'); if(m) m.style.display = 'none';
+    const home = safe('home'); if(home) home.style.display='block';
+    const prod = safe('productsSection'); if(prod) prod.style.display='block';
+  }
+  function saveMeasurement(){
+    const profile = {
+      first: safe('mFirst')?.value || '',
+      last: safe('mLast')?.value || '',
+      email: safe('mEmail')?.value || '',
+      phone: safe('mPhone')?.value || '',
+      body: document.querySelector('input[name="bodyType"]:checked')?.value || '',
+      chest: safe('measureChest')?.value || '',
+      waist: safe('measureWaist')?.value || '',
+      hips: safe('measureHips')?.value || '',
+      sleeve: safe('measureSleeve')?.value || '',
+      time: new Date().toISOString()
+    };
+    const arr = JSON.parse(localStorage.getItem('fitverse_measurements')||'[]');
+    arr.push(profile);
+    localStorage.setItem('fitverse_measurements', JSON.stringify(arr));
+    closeMeasurementPage();
+    showToast('Measurements saved');
+  }
+
+  // PRODUCTS
+  function seedProducts(){
+    products = [
+      { id:101, name:'Custom Shirt', price:79, img:'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcT_81J6aXEwZxRH22LSa1oAGLow__lbZXc0ceNTWB53m6_CyjqwJKC7h0SbwTHM88TyQbdUvIBl0ozahl_pzaLoPEXEjc4FK1H64spQqxGnWU6l1LQ_-mdT' },
+      { id:102, name:'Tailored Trouser', price:69, img:'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSOvkfV6Ps-OUukAYLYnnagKcXqSva4b7zpqxjBu_p3LxqsxKNUkJ6dzf6XhS3v2dz2WFIrBGCdyh2F8GUh0xfROCIEl7QgCh7yjJHTsEh35LWN9lbT4GyHFw&usqp=CAc' },
+      { id:103, name:'Custom Jacket', price:99, img:'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSTjQiSbzGVmns7IIHG-P8kFz1ZPjokMt8HbzsyVem4lZ-JsbEebuFWj3elS1R7kT9BfZ-bwSrwtRlsvf2ZbUEFs3Ld9dZX_EtxxeXeHWtD6AurVPKwPP-PzA' }
+    ];
+    renderProducts();
+  }
+
+  function renderProducts(){
+    const grid = safe('productsGrid'); if(!grid) return;
+    grid.innerHTML = '';
+    products.forEach(function(p){
+      const el = document.createElement('div'); el.className = 'product';
+      const img = document.createElement('img'); img.src = p.img; img.alt = p.name; el.appendChild(img);
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const title = document.createElement('strong'); title.textContent = p.name;
+      const price = document.createElement('strong'); price.textContent = '$' + p.price.toFixed(2);
+      meta.appendChild(title); meta.appendChild(price); el.appendChild(meta);
+      const desc = document.createElement('div'); desc.className = 'small-muted'; desc.textContent = 'High-quality, custom-fit.'; el.appendChild(desc);
+      const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px'; actions.style.marginTop='8px';
+      const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Add to cart'; addBtn.addEventListener('click', function(){ addToCart(p); });
+      const viewBtn = document.createElement('button'); viewBtn.className='btn-ghost'; viewBtn.textContent='View'; viewBtn.addEventListener('click', function(){ viewProduct(p.id); });
+      actions.appendChild(addBtn); actions.appendChild(viewBtn); el.appendChild(actions);
+      grid.appendChild(el);
+    });
+  }
+
+  function viewProduct(id){
+    const p = products.find(x=>x.id===id); if(!p) return alert('Product not found');
+    const panel = document.createElement('div'); panel.className='panel';
+    const h = document.createElement('h3'); h.style.marginTop='0'; h.textContent = p.name; panel.appendChild(h);
+    const im = document.createElement('img'); im.src = p.img; im.style.width='100%'; im.style.height='220px'; im.style.objectFit='cover'; im.style.borderRadius='8px'; im.style.marginBottom='8px'; panel.appendChild(im);
+    const para = document.createElement('p'); para.className='small-muted'; para.textContent = '$' + p.price.toFixed(2) + ' — Premium custom fit'; panel.appendChild(para);
+    const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px'; actions.style.justifyContent='flex-end';
+    const add = document.createElement('button'); add.className='btn'; add.textContent = 'Add to cart';
+    const close = document.createElement('button'); close.className='btn-ghost'; close.textContent = 'Close';
+    actions.appendChild(add); actions.appendChild(close); panel.appendChild(actions);
+    const modal = document.createElement('div'); modal.className='modal open'; modal.style.display='flex'; modal.appendChild(panel); document.body.appendChild(modal);
+    close.addEventListener('click', ()=>document.body.removeChild(modal));
+    add.addEventListener('click', ()=>{ addToCart(p); document.body.removeChild(modal); });
+  }
+
+  // CHECKOUT (requires auth)
+  async function checkout(){
+    if(cart.length===0){ alert('Cart is empty'); return; }
+    const user = auth.currentUser;
+    if(!user){ openAuthModal(); return; }
+    const addr = prompt('Enter shipping address (demo):');
+    if(!addr){ alert('Checkout cancelled'); return; }
+    // create demo order in Firestore (or localStorage fallback)
+    try {
+      const order = { userUid: user.uid, userEmail: user.email, items: cart, total: getCartTotal(), address: addr, time: new Date().toISOString() };
+      // store in Firestore (demo)
+      await addDoc(collection(db, 'orders'), order);
+      // clear cart
+      clearCart();
+      showToast('Order placed — check your email for confirmation (demo).');
+    } catch(err){
+      console.error('order error', err);
+      // fallback: local storage
+      const history = JSON.parse(localStorage.getItem('fitverse_orders')||'[]'); const order = { id: 'ORD-' + Math.floor(Math.random()*900000+100000), items: cart, total: getCartTotal(), address: addr, time: new Date().toISOString() }; history.push(order); localStorage.setItem('fitverse_orders', JSON.stringify(history)); clearCart(); showToast('Order placed (demo offline).');
+    }
+  }
+
+  // Utility
+  function escapeHtml(str){ return String(str).replace(/[&<>"]/g, function(s){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]; }); }
+
+  // -------- AUTH FUNCTIONS (Firebase) --------
+  function openAuthModal(){ openModal('authModal'); showLogin(); }
+  function closeAuthModal(){ closeModal('authModal'); }
+
+  function showLogin(){ safe('authTitle').textContent = 'Login'; safe('loginForm').style.display='block'; safe('signupForm').style.display='none'; }
+  function showSignup(){ safe('authTitle').textContent = 'Create account'; safe('loginForm').style.display='none'; safe('signupForm').style.display='block'; }
+
+  async function signupSubmit(){
+    const email = safe('signupEmail')?.value?.trim();
+    const pass = safe('signupPass')?.value || '';
+    const name = safe('signupName')?.value?.trim() || '';
+    if(!email || !pass || pass.length<6){ alert('Provide valid email and password (min 6 chars)'); return; }
+    try {
+      const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+      // update profile display name
+      if(name){
+        try { await updateProfile(userCred.user, { displayName: name }); } catch(e){ console.warn(e); }
+      }
+      // write basic profile to Firestore (optional)
+      await setDoc(doc(db, 'users', userCred.user.uid), { email, name, createdAt: new Date().toISOString() });
+      closeAuthModal();
+      showToast('Account created');
+    } catch(err){
+      console.error('signup err', err);
+      alert('Signup error: ' + (err.message || err.code));
+    }
+  }
+
+  async function loginSubmit(){
+    const email = safe('loginEmail')?.value?.trim();
+    const pass = safe('loginPass')?.value || '';
+    if(!email || !pass){ alert('Enter email & password'); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      closeAuthModal();
+      showToast('Signed in');
+    } catch(err){
+      console.error('login err', err);
+      alert('Login failed: ' + (err.message || err.code));
+    }
+  }
+
+  async function signOutUser(){
+    try {
+      await signOut(auth);
+      showToast('Signed out');
+    } catch(err){
+      console.error('signout err', err);
+      alert('Sign out error');
+    }
+  }
+
+  // Listen for auth state changes and update UI
+  onAuthStateChanged(auth, async (user) => {
+    updateAccountUIForUser(user);
+    // store minimal user in localStorage for legacy UI consumption
+    if(user){
+      localStorage.setItem('fitverse_user', JSON.stringify({ uid: user.uid, email: user.email, name: user.displayName || '' }));
+    } else {
+      localStorage.removeItem('fitverse_user');
+    }
+  });
+
+  // ----- event wiring & helpers -----
+  document.addEventListener('click', function(e){
+    const s = e.target;
+    if(s && s.classList && s.classList.contains('star')){
+      updateStars(Number(s.dataset.val||0));
+    }
+  });
+
+  function init(){
+    seedProducts(); renderCartCount(); renderCartDrawer();
+
+    // basic UI wiring
+    safe('shopNow') && safe('shopNow').addEventListener('click', ()=>{ safe('productsSection') && safe('productsSection').scrollIntoView({behavior:'smooth'}); });
+    safe('openAccountBtn') && safe('openAccountBtn').addEventListener('click', openAuthModal);
+    safe('accountBtn') && safe('accountBtn').addEventListener('click', openAuthModal);
+    safe('loginSubmit') && safe('loginSubmit').addEventListener('click', loginSubmit);
+    safe('signupSubmit') && safe('signupSubmit').addEventListener('click', signupSubmit);
+    safe('authCancel') && safe('authCancel').addEventListener('click', closeAuthModal);
+    safe('authCancel2') && safe('authCancel2').addEventListener('click', closeAuthModal);
+    safe('showLoginBtn') && safe('showLoginBtn').addEventListener('click', showLogin);
+    safe('showSignupBtn') && safe('showSignupBtn').addEventListener('click', showSignup);
+    safe('cartBtn') && safe('cartBtn').addEventListener('click', toggleCart);
+    safe('closeDrawer') && safe('closeDrawer').addEventListener('click', closeCart);
+    safe('clearCartBtn') && safe('clearCartBtn').addEventListener('click', clearCart);
+    safe('checkoutBtn') && safe('checkoutBtn').addEventListener('click', checkout);
+    safe('navMeasure') && safe('navMeasure').addEventListener('click', openMeasurementPage);
+    safe('navFeedback') && safe('navFeedback').addEventListener('click', openFeedback);
+    safe('navTrack') && safe('navTrack').addEventListener('click', openTrack);
+    safe('fbCancel') && safe('fbCancel').addEventListener('click', closeFeedback);
+    safe('fbSend') && safe('fbSend').addEventListener('click', submitFeedback);
+    safe('trackCancel') && safe('trackCancel').addEventListener('click', closeTrack);
+    safe('trackSubmit') && safe('trackSubmit').addEventListener('click', submitTrack);
+    safe('saveMeasurementBtn') && safe('saveMeasurementBtn').addEventListener('click', saveMeasurement);
+    safe('cancelMeasurementBtn') && safe('cancelMeasurementBtn').addEventListener('click', closeMeasurementPage);
+
+    // local storage sync across tabs
+    window.addEventListener('storage', function(){
+      cart = JSON.parse(localStorage.getItem('fitverse_cart')||'[]');
+      feedbacks = JSON.parse(localStorage.getItem('fitverse_feedbacks')||'[]');
+      renderCartCount();
+      renderCartDrawer();
+    });
+
+    // stars initial
+    updateStars(0);
+  }
+
+  // Expose some functions for inline handlers & console
+  window.addToCart = addToCart;
+  window.toggleCart = toggleCart;
+  window.openAuthModal = openAuthModal;
+  window.openFeedback = openFeedback;
+  window.openTrack = openTrack;
+  window.openMeasurementPage = openMeasurementPage;
+  window.viewProduct = viewProduct;
+  window.checkout = checkout;
+  window.clearCart = clearCart;
+  window.updateQty = updateQty;
+  window.removeFromCart = removeFromCart;
+
+  // start
+  init();
+</script>
+
+</body>
+</html>
